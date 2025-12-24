@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fraction Master Ultimate 🚀</title>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Quicksand:wght@500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #FF6B6B;
+            --pizza-color: #FFD93D;
+            --choco-color: #8D6E63;
+            --blue-color: #4ECDC4;
+            --dark: #2C3E50;
+            --bg: #E0F7FA;
+        }
+
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background-color: var(--bg);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+
+        h1 {
+            font-family: 'Fredoka One', cursive;
+            color: var(--dark);
+            margin-bottom: 5px;
+            font-size: 2.2rem;
+        }
+
+        /* Top Bar for Global Settings */
+        .settings-bar {
+            background: white;
+            padding: 10px 20px;
+            border-radius: 50px;
+            display: flex;
+            gap: 20px;
+            align-items: center;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+        }
+
+        .toggle-label {
+            font-weight: bold;
+            color: var(--dark);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+        }
+
+        /* Main Control Panel */
+        .controls {
+            background: white;
+            padding: 20px;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-bottom: 30px;
+            max-width: 900px;
+        }
+
+        /* Input Groups */
+        .input-group-container {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: #f8f9fa;
+            padding: 10px;
+            border-radius: 12px;
+            border: 2px solid #eee;
+            transition: all 0.3s;
+        }
+
+        .whole-input {
+            width: 50px;
+            height: 50px;
+            font-size: 1.5rem;
+            text-align: center;
+            border: 2px solid var(--dark);
+            border-radius: 8px;
+            display: none; /* Hidden by default */
+        }
+
+        .fraction-stack {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .fraction-line {
+            width: 40px;
+            height: 3px;
+            background-color: var(--dark);
+            border-radius: 2px;
+        }
+
+        input, select, button {
+            padding: 5px 10px;
+            font-size: 1.1rem;
+            border: 2px solid #ccc;
+            border-radius: 8px;
+            font-family: 'Fredoka One', cursive;
+            color: var(--dark);
+            text-align: center;
+        }
+
+        .fraction-stack input { width: 50px; }
+        
+        input:focus, select:focus { outline: none; border-color: var(--primary); }
+
+        /* Buttons */
+        .btn-random {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            cursor: pointer;
+            padding: 10px 20px;
+            border-radius: 50px;
+            transition: transform 0.1s;
+        }
+        .btn-random:active { transform: scale(0.95); }
+        .btn-random:hover { background-color: #ff5252; }
+
+        /* The Stage */
+        .stage {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            width: 100%;
+            flex-wrap: wrap;
+        }
+
+        .group {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background: white;
+            padding: 15px;
+            border-radius: 20px;
+            border: 3px dashed #ddd;
+            min-width: 150px;
+            transition: all 0.3s ease;
+        }
+
+        .visuals-container {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 10px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        /* --- VISUALS --- */
+        .pie {
+            width: 80px; height: 80px;
+            border-radius: 50%;
+            background: #eee;
+            border: 2px solid var(--dark);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .pie-fill { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border-radius: 50%; }
+        .pie-grid { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; }
+
+        /* Bar Mode */
+        .bar-container {
+            display: flex;
+            border: 2px solid var(--dark);
+            border-radius: 8px;
+            overflow: hidden;
+            width: 100px; height: 35px;
+            background: #eee;
+        }
+        .bar-slice { flex: 1; border-right: 1px solid rgba(0,0,0,0.2); height: 100%; transition: background 0.3s; }
+        .bar-slice:last-child { border-right: none; }
+
+        /* Themes */
+        .theme-pizza .pie-fill { background-color: var(--pizza-color); background-image: radial-gradient(#ff6b6b 15%, transparent 16%); background-size: 20px 20px; }
+        .theme-blue .pie-fill { background-color: var(--blue-color); }
+        .theme-choco .bar-slice.filled { background-color: var(--choco-color); }
+        .theme-blue .bar-slice.filled { background-color: var(--blue-color); }
+
+        .sign { font-size: 2rem; font-family: 'Fredoka One'; color: var(--dark); }
+        .fraction-text { font-size: 1.3rem; font-weight: bold; color: #555; margin-top: 5px;}
+        .result-group { border-color: var(--primary); background-color: #fff5f5; }
+
+    </style>
+</head>
+<body>
+
+    <h1>Fraction Master Ultimate 🚀</h1>
+    
+    <div class="settings-bar">
+        <label class="toggle-label">
+            <input type="checkbox" id="mixedModeToggle" onchange="toggleMixedMode()"> 
+            Enable Mixed Numbers (1 ½)
+        </label>
+        <button class="btn-random" onclick="randomize()">🎲 Random Problem</button>
+    </div>
+
+    <div class="controls">
+        <div class="input-group-container">
+            <input type="number" id="wholeA" class="whole-input" value="1" min="0" placeholder="0">
+            <div class="fraction-stack">
+                <input type="number" id="numA" value="1" min="0">
+                <div class="fraction-line"></div>
+                <input type="number" id="denA" value="2" min="1">
+            </div>
+        </div>
+
+        <select id="operation">
+            <option value="add">➕</option>
+            <option value="subtract">➖</option>
+            <option value="multiply">✖️</option>
+        </select>
+
+        <div class="input-group-container">
+            <input type="number" id="wholeB" class="whole-input" value="0" min="0" placeholder="0">
+            <div class="fraction-stack">
+                <input type="number" id="numB" value="1" min="0">
+                <div class="fraction-line"></div>
+                <input type="number" id="denB" value="4" min="1">
+            </div>
+        </div>
+
+        <select id="shape">
+            <option value="circle">⚪ Circle (Pizza)</option>
+            <option value="rect">🍫 Rectangle (Bar)</option>
+        </select>
+
+        <select id="theme">
+            <option value="theme-pizza">🍕 / 🍫</option>
+            <option value="theme-blue">🔵 / 🟦</option>
+        </select>
+    </div>
+
+    <div class="stage" id="stage"></div>
+
+    <script>
+        const inputs = document.querySelectorAll('input, select');
+        const stage = document.getElementById('stage');
+        let isMixedMode = false;
+
+        // Toggle visibility of Whole Number inputs
+        function toggleMixedMode() {
+            const checkbox = document.getElementById('mixedModeToggle');
+            const wholeInputs = document.querySelectorAll('.whole-input');
+            isMixedMode = checkbox.checked;
+
+            wholeInputs.forEach(input => {
+                input.style.display = isMixedMode ? 'block' : 'none';
+                if (!isMixedMode) input.value = 0; // Reset if hidden
+            });
+            update();
+        }
+
+        function gcd(a, b) { return b ? gcd(b, a % b) : a; }
+
+        function renderVisual(numerator, denominator, shape, theme) {
+            let html = '<div class="visuals-container">';
+            
+            // Calculate Wholes and Remainders
+            const wholePart = Math.floor(numerator / denominator);
+            const remainderNum = numerator % denominator;
+
+            // --- RECTANGLE LOGIC ---
+            if (shape === 'rect') {
+                for(let i=0; i<wholePart; i++) {
+                    html += `<div class="bar-container">`;
+                    for(let j=0; j<denominator; j++) html += `<div class="bar-slice filled ${theme}"></div>`;
+                    html += `</div>`;
+                }
+                if(remainderNum > 0) {
+                    html += `<div class="bar-container">`;
+                    for(let j=0; j<denominator; j++) {
+                        const isFilled = j < remainderNum ? 'filled' : '';
+                        html += `<div class="bar-slice ${isFilled} ${theme}"></div>`;
+                    }
+                    html += `</div>`;
+                }
+            } 
+            // --- CIRCLE LOGIC ---
+            else {
+                const deg = 360 / denominator;
+                const gridStyle = `background: repeating-conic-gradient(from 0deg, transparent 0deg ${deg-1}deg, rgba(0,0,0,0.2) ${deg-1}deg ${deg}deg)`;
+
+                for(let i=0; i<wholePart; i++) {
+                    html += `
+                    <div class="pie ${theme}">
+                        <div class="pie-fill" style="background: conic-gradient(currentColor 0% 100%, transparent 0%); color: inherit;"></div>
+                        <div class="pie-grid" style="${gridStyle}"></div>
+                    </div>`;
+                }
+                if(remainderNum > 0) {
+                    const percentage = (remainderNum / denominator) * 100;
+                    let colorVar = '#4ECDC4'; 
+                    if(theme.includes('pizza')) colorVar = '#FFD93D'; 
+                    else if(theme.includes('blue')) colorVar = '#4ECDC4';
+
+                    html += `
+                    <div class="pie ${theme}">
+                        <div class="pie-fill" style="background: conic-gradient(${colorVar} 0% ${percentage}%, transparent ${percentage}% 100%);"></div>
+                        <div class="pie-grid" style="${gridStyle}"></div>
+                    </div>`;
+                }
+            }
+            if (wholePart === 0 && remainderNum === 0) {
+                 if(shape === 'rect') html += `<div class="bar-container" style="opacity:0.3"></div>`;
+                 else html += `<div class="pie" style="opacity:0.3"><div class="pie-grid" style="${gridStyle}"></div></div>`;
+            }
+            html += '</div>';
+            return html;
+        }
+
+        function update() {
+            // GET RAW INPUTS
+            let wA = parseInt(document.getElementById('wholeA').value) || 0;
+            let nA = parseInt(document.getElementById('numA').value) || 0;
+            let dA = parseInt(document.getElementById('denA').value) || 1;
+            
+            let wB = parseInt(document.getElementById('wholeB').value) || 0;
+            let nB = parseInt(document.getElementById('numB').value) || 0;
+            let dB = parseInt(document.getElementById('denB').value) || 1;
+
+            const op = document.getElementById('operation').value;
+            const shape = document.getElementById('shape').value;
+            const theme = document.getElementById('theme').value;
+
+            // CONVERT MIXED TO IMPROPER FRACTION for calculation
+            // Formula: (Whole * Den) + Num
+            let totalNumA = (wA * dA) + nA;
+            let totalNumB = (wB * dB) + nB;
+
+            let resNum, resDen;
+            if (op === 'add') {
+                resNum = (totalNumA * dB) + (totalNumB * dA);
+                resDen = dA * dB;
+            } else if (op === 'subtract') {
+                resNum = (totalNumA * dB) - (totalNumB * dA);
+                resDen = dA * dB;
+                if(resNum < 0) resNum = 0;
+            } else if (op === 'multiply') {
+                resNum = totalNumA * totalNumB;
+                resDen = dA * dB;
+            }
+
+            // SIMPLIFY
+            const common = gcd(resNum, resDen);
+            const simpleNum = resNum / common;
+            const simpleDen = resDen / common;
+
+            // DISPLAY FORMATTING (Convert back to Mixed for display if needed)
+            function formatText(w, n, d, totalN) {
+                if(isMixedMode && w > 0) return `${w} <span style="font-size:0.8em">${n}/${d}</span>`; 
+                // If not mixed mode, show improper (e.g. 3/2)
+                if(!isMixedMode && w > 0) return `${totalN}/${d}`;
+                return `${n}/${d}`;
+            }
+
+            // For the result, we calculate mixed components
+            const resWhole = Math.floor(simpleNum / simpleDen);
+            const resRem = simpleNum % simpleDen;
+
+            let sign = '+';
+            if(op === 'subtract') sign = '-';
+            if(op === 'multiply') sign = '×';
+
+            let html = '';
+            
+            // Group A
+            html += `<div class="group">
+                        ${renderVisual(totalNumA, dA, shape, theme)}
+                        <div class="fraction-text">${formatText(wA, nA, dA, totalNumA)}</div>
+                     </div>`;
+            
+            html += `<div class="sign">${sign}</div>`;
+
+            // Group B
+            html += `<div class="group">
+                        ${renderVisual(totalNumB, dB, shape, theme)}
+                        <div class="fraction-text">${formatText(wB, nB, dB, totalNumB)}</div>
+                     </div>`;
+
+            html += `<div class="sign">=</div>`;
+
+            // Result
+            // Format result text dynamically
+            let resultText = `${simpleNum}/${simpleDen}`;
+            if(isMixedMode && resWhole > 0 && resRem > 0) {
+                resultText = `${resWhole} ${resRem}/${simpleDen}`;
+            } else if (resRem === 0 && resWhole > 0) {
+                resultText = `${resWhole}`;
+            }
+
+            html += `<div class="group result-group">
+                        ${renderVisual(resNum, resDen, shape, theme)}
+                        <div class="fraction-text" style="color:#d32f2f">${resultText}</div>
+                     </div>`;
+
+            stage.innerHTML = html;
+        }
+
+        function randomize() {
+            const checkbox = document.getElementById('mixedModeToggle');
+            
+            // Random Denominators
+            const dens = [2, 3, 4, 5, 6, 8];
+            const d1 = dens[Math.floor(Math.random() * dens.length)];
+            
+            // If Mixed Mode is ON, generate wholes
+            if(checkbox.checked) {
+                document.getElementById('wholeA').value = Math.floor(Math.random() * 2) + 1; // 1 or 2
+                document.getElementById('wholeB').value = Math.floor(Math.random() * 2); // 0 or 1
+            } else {
+                document.getElementById('wholeA').value = 0;
+                document.getElementById('wholeB').value = 0;
+            }
+
+            document.getElementById('denA').value = d1;
+            document.getElementById('numA').value = 1;
+            document.getElementById('denB').value = d1;
+            document.getElementById('numB').value = 1;
+
+            update();
+        }
+
+        inputs.forEach(input => input.addEventListener('input', update));
+        // Initialize
+        toggleMixedMode(); 
+    </script>
+</body>
+</html>
